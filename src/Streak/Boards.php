@@ -155,7 +155,7 @@ class Boards
      *
      * @return array<string, int>
      */
-    public function days(Streak|null $row, int $userId, string $tz, Carbon $from, Carbon $to, bool $visits = true): array
+    public function days(?Streak $row, int $userId, string $tz, Carbon $from, Carbon $to, bool $visits = true): array
     {
         // Visits only in visit mode, and only when the member lets it be seen.
         $kinds = $this->rules->mode() === 'visit' && $visits ? [] : [Recorder::VISIT];
