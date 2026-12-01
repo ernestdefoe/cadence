@@ -4,8 +4,8 @@ namespace ErnestDefoe\Cadence;
 
 use ErnestDefoe\Cadence\Streak\StreakRebuilder;
 use Flarum\Settings\SettingsRepositoryInterface;
-use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Queue\SyncQueue;

@@ -5,7 +5,6 @@ namespace ErnestDefoe\Cadence\Streak;
 use Carbon\Carbon;
 use Closure;
 use Flarum\User\User;
-use Illuminate\Database\ConnectionInterface;
 
 /**
  * The flame that rides along on every serialized user.
