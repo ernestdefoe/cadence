@@ -122,7 +122,7 @@ return [
     (new Extend\ApiResource(UserResource::class))
         ->fields(fn () => [
             Schema\Arr::make('cadenceSpark')
-                ->get(fn (User $user) => \ErnestDefoe\Cadence\Spark::for($user)),
+                ->get(fn (User $user) => resolve(\ErnestDefoe\Cadence\Spark::class)->for($user)),
 
             // The flame beside a name: two numbers, batched like the spark.
             Schema\Arr::make('cadenceStreak')

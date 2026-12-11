@@ -20,9 +20,15 @@ use Illuminate\Database\ConnectionInterface;
  * returns 500 for the entire forum — not for the decoration that caused it,
  * which is what makes it so hard to trace back.
  */
-abstract class Spark
+class Spark
 {
     private const WEEKS = 26;
+
+    public function __construct(
+        private readonly SettingsRepositoryInterface $settings,
+        private readonly ConnectionInterface $db,
+    ) {
+    }
 
     /**
      * 🚨 Memoised per request, keyed by member, and loaded in ONE query.
@@ -31,7 +37,8 @@ abstract class Spark
      * a closure, which the serializer resolves only after every resource in
      * the document has been visited (the same deferral core's own relation
      * buffer uses). The first closure to run loads every noted member at once,
-     * so a page costs one query however many members are on it.
+     * so a page costs one query however many members are on it. Static, so
+     * every instance the container makes shares it.
      */
     private static array $memo = [];
 
@@ -43,9 +50,9 @@ abstract class Spark
     /**
      * @return array<int>|Closure|null
      */
-    public static function for(User $user): array|Closure|null
+    public function for(User $user): array|Closure|null
     {
-        if (! self::wanted()) {
+        if (! $this->wanted()) {
             return null;
         }
 
@@ -63,7 +70,7 @@ abstract class Spark
 
         return function () use ($id): array {
             if (! isset(self::$memo[$id])) {
-                self::loadPending();
+                $this->loadPending();
             }
 
             return self::$memo[$id] ?? array_fill(0, self::WEEKS, 0);
@@ -78,19 +85,17 @@ abstract class Spark
      * extension that quietly adds one the moment it is installed is the kind
      * that gets uninstalled without a bug report.
      */
-    private static function wanted(): bool
+    private function wanted(): bool
     {
         if (self::$wanted !== null) {
             return self::$wanted;
         }
 
-        $settings = resolve(SettingsRepositoryInterface::class);
-
-        return self::$wanted = (bool) (int) $settings->get('ernestdefoe-cadence.show_on_posts')
-            || (bool) (int) $settings->get('ernestdefoe-cadence.show_on_cards');
+        return self::$wanted = (bool) (int) $this->settings->get('ernestdefoe-cadence.show_on_posts')
+            || (bool) (int) $this->settings->get('ernestdefoe-cadence.show_on_cards');
     }
 
-    private static function loadPending(): void
+    private function loadPending(): void
     {
         $ids = array_keys(self::$pending);
         self::$pending = [];
@@ -99,14 +104,12 @@ abstract class Spark
             return;
         }
 
-        $db = resolve(ConnectionInterface::class);
-
         $start = Carbon::now('UTC')->startOfWeek()->subWeeks(self::WEEKS - 1);
 
         $weeks = array_fill_keys($ids, array_fill(0, self::WEEKS, 0));
 
         foreach (array_chunk($ids, 500) as $chunk) {
-            $rows = $db->table('cadence_activity')
+            $rows = $this->db->table('cadence_activity')
                 ->select(['user_id', 'bucket', 'count'])
                 ->whereIn('user_id', $chunk)
                 ->where('kind', '!=', Recorder::VISIT)

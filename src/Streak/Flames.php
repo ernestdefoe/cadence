@@ -9,6 +9,7 @@ use ErnestDefoe\Cadence\Notification\StreakWarning;
 use Flarum\Notification\NotificationSyncer;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * The only thing that changes a flame.
@@ -30,6 +31,7 @@ class Flames
         private Rules $rules,
         private Journal $journal,
         private NotificationSyncer $notifications,
+        private LoggerInterface $log,
     ) {
     }
 
@@ -52,7 +54,7 @@ class Flames
         try {
             return $this->feedUnguarded($userId, $contribution, $now);
         } catch (\Throwable $e) {
-            resolve(\Psr\Log\LoggerInterface::class)->error('[cadence] streak feed failed: '.$e->getMessage(), ['exception' => $e]);
+            $this->log->error('[cadence] streak feed failed: '.$e->getMessage(), ['exception' => $e]);
 
             return [];
         }

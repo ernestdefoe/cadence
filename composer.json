@@ -51,7 +51,8 @@
                 "flarum/likes",
                 "flarum/tags",
                 "fof/best-answer",
-                "fof/reactions"
+                "fof/reactions",
+                "fof/forum-widgets-core"
             ]
         }
     },
