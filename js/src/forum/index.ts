@@ -19,10 +19,10 @@ import { afterContribution, checkIn } from './streak/celebrate';
 import Post from 'flarum/common/models/Post';
 import Discussion from 'flarum/common/models/Discussion';
 import { hasFofWidgets, MyFlameWidget, registerWidgets, TopFlamesWidget } from './streak/widgets';
-import { StreakMomentNotification, StreakWarningNotification } from './streak/notifications';
 
 declare const m: import('mithril').Static;
 
+export { default as extend } from './extend';
 export { default as CadenceMap } from '../common/components/CadenceMap';
 export { default as CadenceSpark } from '../common/components/CadenceSpark';
 export { default as CadenceBlock } from './components/CadenceBlock';
@@ -95,13 +95,6 @@ app.initializers.add('ernestdefoe/cadence', () => {
  * Top flames widget — and the check-in, at most once a day.
  */
 function registerStreaks() {
-  // 🚨 Both pages are their own chunks: nothing in them loads on other pages.
-  app.routes['cadence.streaks'] = { path: '/streaks', component: () => import('./streak/StreaksPage') };
-  app.routes['user.streak'] = { path: '/u/:username/streak', component: () => import('./streak/StreakUserPage') };
-
-  app.notificationComponents.cadenceStreakMoment = StreakMomentNotification;
-  app.notificationComponents.cadenceStreakWarning = StreakWarningNotification;
-
   extend('flarum/forum/components/NotificationGrid', 'notificationTypes', function (items: ItemList<any>) {
     if (!streaksOn()) return;
     items.add('cadenceStreakMoment', { name: 'cadenceStreakMoment', icon: 'fas fa-fire', label: st('notify_moments') });
