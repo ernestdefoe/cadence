@@ -157,7 +157,9 @@ export default class CadenceMap extends Component<CadenceMapAttrs> {
           // oldest end of the year is the part nobody came to see.
           oncreate: (vnode: Mithril.VnodeDOM) => {
             const el = vnode.dom as HTMLElement;
-            el.scrollLeft = el.scrollWidth;
+            // The newest weeks sit at the inline end: on the right, or on the left right-to-left,
+            // where scrollLeft counts down from 0 (browsers clamp the value to the range).
+            el.scrollLeft = getComputedStyle(el).direction === 'rtl' ? -el.scrollWidth : el.scrollWidth;
           },
         },
         weeks
